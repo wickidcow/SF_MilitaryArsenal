@@ -12,6 +12,7 @@ public final class LegacyWeaponsAddon extends WeaponsAddon {
 
     @Override
     public void onEnable() {
+        getLogger().info("✦ 🛡 Loading Military Arsenal... ✦ | Original project by Chagui68 | Maintained by wickidcow");
         // Load the Legacy config early so optional integrations can decide whether startup
         // should be deferred before the upstream bootstrap registers any Slimefun items.
         saveDefaultConfig();
