@@ -6,7 +6,7 @@
 
     <groupId>com.Chagui68</groupId>
     <artifactId>MilitaryArsenal</artifactId>
-    <version>1.1.8</version>
+    <version>1.1.9</version>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -15,7 +15,7 @@
         <paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>
         <slimefun.groupId>com.github.wickidcow</slimefun.groupId>
         <slimefun.artifactId>Slimefun-Legacy</slimefun.artifactId>
-        <slimefun.version>4.1.60</slimefun.version>
+        <slimefun.version>4.1.82</slimefun.version>
         <legacy.source.dir>${project.build.directory}/legacy-src</legacy.source.dir>
     </properties>
 

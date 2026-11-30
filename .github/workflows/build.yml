@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  LEGACY_ARTIFACT_VERSION: "1.1.8"
-  OUTPUT_NAME: "SF_MilitaryArsenal1.1.8.jar"
+  LEGACY_ARTIFACT_VERSION: "1.1.9"
+  OUTPUT_NAME: "SF_MilitaryArsenal1.1.9.jar"
 
 jobs:
   build:
@@ -31,13 +31,13 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Install checksum-verified Apache Maven 3.10.0
+      - name: Install checksum-verified Apache Maven 3.10.2
         run: bash scripts/install_maven_3_10.sh
       - name: Verify Legacy build metadata
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq '<version>1.1.8</version>' pom.xml
+          grep -Fq '<version>1.1.9</version>' pom.xml
           grep -Fq '<paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>' pom.xml
           grep -Fq '<maven.compiler.release>21</maven.compiler.release>' pom.xml
           grep -Fq '<finalName>SF_MilitaryArsenal${project.version}</finalName>' pom.xml
@@ -89,23 +89,24 @@ jobs:
             exit 1
           fi
 
-      - name: Install Slimefun Legacy 4.1.60 API
+      - name: Install Slimefun Legacy 4.1.82 API
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p .deps
-          gh release download v4.1.60 \
+          gh release download v4.1.82 \
             --repo wickidcow/Slimefun-Legacy \
-            --pattern 'Slimefun-Legacy4.1.60.jar' \
+            --pattern 'Slimefun-Legacy4.1.82.jar' \
             --dir .deps \
             --clobber
-          mvn -B --no-transfer-progress install:install-file \
-            -Dfile=.deps/Slimefun-Legacy4.1.60.jar \
+          printf '%s  %s\n' f77e4ee407881165406a1fd9a9da112dea3f79f32a499bbc4873d0fed0dd9522 .deps/Slimefun-Legacy4.1.82.jar | sha256sum --check --strict
+          mvn -B --no-transfer-progress org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file \
+            -Dfile=.deps/Slimefun-Legacy4.1.82.jar \
             -DgroupId=com.github.wickidcow \
             -DartifactId=Slimefun-Legacy \
-            -Dversion=4.1.60 \
+            -Dversion=4.1.82 \
             -Dpackaging=jar \
             -DgeneratePom=true
 
@@ -113,8 +114,8 @@ jobs:
         run: mvn -B -e -Dmaven.test.skip=true clean package --file pom.xml
       - name: Verify Paper 26.2 compile compatibility
         run: mvn -B -e -Dmaven.test.skip=true "-Dpaper.version=[26.2.build,26.3)" clean package --file pom.xml
-      - name: Verify Paper 26.3 alpha compile compatibility
-        run: mvn -B -e -Dmaven.test.skip=true -Dpaper.version=26.3-rc-3.build.1-alpha clean package --file pom.xml
+      - name: Verify Paper 26.3 stable compile compatibility
+        run: mvn -B -e -Dmaven.test.skip=true -Dpaper.version=26.3.build.270-stable clean package --file pom.xml
       - name: Build release JAR from 1.21.11 baseline
         run: mvn -B -e -Dmaven.test.skip=true -Dpaper.version=1.21.11-R0.1-SNAPSHOT clean package --file pom.xml
       - name: Stage and audit versioned JAR
@@ -126,6 +127,8 @@ jobs:
           test -s "$JAR"
           cp "$JAR" "dist/${OUTPUT_NAME}"
           JAR="dist/${OUTPUT_NAME}"
+          PLUGIN_VERSION=$(unzip -p "$JAR" plugin.yml | awk -F': *' '/^version:/ {gsub(/["'"'"']/, "", $2); print $2; exit}')
+          test "$PLUGIN_VERSION" = "$LEGACY_ARTIFACT_VERSION"
           unzip -p "$JAR" plugin.yml | grep -Fq "api-version: '1.21.11'"
           javap -verbose -classpath "$JAR" com.Chagui68.weaponsaddon.LegacyWeaponsAddon | grep -Fq 'major version: 65'
           jar tf "$JAR" | grep -Fq 'com/Chagui68/weaponsaddon/LegacyWeaponsAddon.class'
@@ -152,7 +155,7 @@ jobs:
             exit 1
           fi
           JAR="dist/${OUTPUT_NAME}"
-          NOTES="MilitaryArsenal 1.1.8 removes deprecated ticker, metadata, inventory-title, color, and registry APIs while retaining Java 21 universal bytecode, Paper 26.2 as the primary production target, Paper 26.3 compatibility, ItemsAdder integration, and existing security and anti-dupe safeguards."
+          NOTES="MilitaryArsenal 1.1.9 removes deprecated ticker, metadata, inventory-title, color, and registry APIs while retaining Java 21 universal bytecode, Paper 26.2 as the primary production target, Paper 26.3 compatibility, ItemsAdder integration, and existing security and anti-dupe safeguards."
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; refusing to change published assets." >&2
             exit 1
