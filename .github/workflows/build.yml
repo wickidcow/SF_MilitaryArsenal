@@ -127,7 +127,8 @@ jobs:
           test -s "$JAR"
           cp "$JAR" "dist/${OUTPUT_NAME}"
           JAR="dist/${OUTPUT_NAME}"
-          unzip -p "$JAR" plugin.yml | grep -Fq 'version: 1.1.9'
+          PLUGIN_VERSION=$(unzip -p "$JAR" plugin.yml | awk -F': *' '/^version:/ {gsub(/["'"'"']/, "", $2); print $2; exit}')
+          test "$PLUGIN_VERSION" = "$LEGACY_ARTIFACT_VERSION"
           unzip -p "$JAR" plugin.yml | grep -Fq "api-version: '1.21.11'"
           javap -verbose -classpath "$JAR" com.Chagui68.weaponsaddon.LegacyWeaponsAddon | grep -Fq 'major version: 65'
           jar tf "$JAR" | grep -Fq 'com/Chagui68/weaponsaddon/LegacyWeaponsAddon.class'
