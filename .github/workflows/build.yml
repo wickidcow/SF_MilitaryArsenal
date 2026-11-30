@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  LEGACY_ARTIFACT_VERSION: "1.1.9"
-  OUTPUT_NAME: "SF_MilitaryArsenal1.1.9.jar"
+  LEGACY_ARTIFACT_VERSION: "1.1.10"
+  OUTPUT_NAME: "SF_MilitaryArsenal1.1.10.jar"
 
 jobs:
   build:
@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq '<version>1.1.9</version>' pom.xml
+          grep -Fq '<version>1.1.10</version>' pom.xml
           grep -Fq '<paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>' pom.xml
           grep -Fq '<maven.compiler.release>21</maven.compiler.release>' pom.xml
           grep -Fq '<finalName>SF_MilitaryArsenal${project.version}</finalName>' pom.xml
@@ -155,7 +155,7 @@ jobs:
             exit 1
           fi
           JAR="dist/${OUTPUT_NAME}"
-          NOTES="MilitaryArsenal 1.1.9 removes deprecated ticker, metadata, inventory-title, color, and registry APIs while retaining Java 21 universal bytecode, Paper 26.2 as the primary production target, Paper 26.3 compatibility, ItemsAdder integration, and existing security and anti-dupe safeguards."
+          NOTES="MilitaryArsenal 1.1.10 includes maintained decorative startup branding and retains removal of deprecated ticker, metadata, inventory-title, color, and registry APIs while retaining Java 21 universal bytecode, Paper 26.2 as the primary production target, Paper 26.3 compatibility, ItemsAdder integration, and existing security and anti-dupe safeguards."
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; refusing to change published assets." >&2
             exit 1
