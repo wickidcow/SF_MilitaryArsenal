@@ -1,8 +1,9 @@
 package com.Chagui68.weaponsaddon.items.machines;
 
+import com.Chagui68.weaponsaddon.items.CustomRecipeItem;
+import com.Chagui68.weaponsaddon.items.MilitaryRecipeTypes;
 import com.Chagui68.weaponsaddon.items.components.MilitaryComponents;
 import com.github.drakescraft_labs.slimefun4.api.items.ItemGroup;
-import com.github.drakescraft_labs.slimefun4.api.items.SlimefunItem;
 import com.github.drakescraft_labs.slimefun4.api.items.SlimefunItemStack;
 import com.github.drakescraft_labs.slimefun4.api.recipes.RecipeType;
 import com.github.drakescraft_labs.slimefun4.api.SlimefunAddon;
@@ -13,7 +14,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-public class MilitaryMachineFabricator extends SlimefunItem {
+public class MilitaryMachineFabricator extends CustomRecipeItem {
 
     public static final SlimefunItemStack MILITARY_MACHINE_FABRICATOR = new SlimefunItemStack(
             "MA_MILITARY_MACHINE_FABRICATOR",
@@ -30,7 +31,7 @@ public class MilitaryMachineFabricator extends SlimefunItem {
 
     public MilitaryMachineFabricator(ItemGroup itemGroup, SlimefunItemStack item, RecipeType recipeType,
             ItemStack[] recipe) {
-        super(itemGroup, item, recipeType, recipe);
+        super(itemGroup, item, recipeType, recipe, RecipeGridSize.GRID_4x4);
     }
 
     @Override
@@ -57,9 +58,11 @@ public class MilitaryMachineFabricator extends SlimefunItem {
         };
 
         if (addon != null) {
-            new MilitaryMachineFabricator(category, MILITARY_MACHINE_FABRICATOR,
-                    RecipeType.ENHANCED_CRAFTING_TABLE, recipe)
-                    .register(addon);
+            // The 4x4 table and the guide must use the same sixteen ingredients.
+            MilitaryMachineFabricator fabricator = new MilitaryMachineFabricator(category,
+                    MILITARY_MACHINE_FABRICATOR, MilitaryRecipeTypes.getMilitaryCraftingTable(), recipe);
+            fabricator.register(addon);
+            MilitaryCraftingHandler.registerRecipe(fabricator);
         }
     }
 }
